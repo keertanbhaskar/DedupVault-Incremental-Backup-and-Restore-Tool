@@ -8,4 +8,5 @@ pytest
 httpx
 pwdlib[argon2]
 PyJWT
+psycopg[binary]
 email-validator

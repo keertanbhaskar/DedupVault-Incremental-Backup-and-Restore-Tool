@@ -24,10 +24,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Use temporary database URL when provided
-migration_database_url = os.getenv(
-    "DEDUPVAULT_DATABASE_URL",
-    DATABASE_URL,
-)
+migration_database_url = DATABASE_URL
 
 config.set_main_option(
     "sqlalchemy.url",
