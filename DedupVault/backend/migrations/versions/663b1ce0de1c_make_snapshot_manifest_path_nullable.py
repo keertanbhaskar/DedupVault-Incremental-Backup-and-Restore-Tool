@@ -12,7 +12,6 @@ from alembic import op
 import sqlalchemy as sa
 
 
-# revision identifiers, used by Alembic.
 revision: str = "663b1ce0de1c"
 down_revision: Union[str, Sequence[str], None] = "d9675abdb7ee"
 branch_labels: Union[str, Sequence[str], None] = None
@@ -20,25 +19,35 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
+    """Make selected columns nullable."""
 
-    # Make backups.error_message nullable.
-    with op.batch_alter_table(
-        "backups",
-        recreate="always",
-    ) as batch_op:
-        batch_op.alter_column(
+    dialect = op.get_bind().dialect.name
+
+    if dialect == "sqlite":
+        with op.batch_alter_table("backups", recreate="always") as batch_op:
+            batch_op.alter_column(
+                "error_message",
+                existing_type=sa.Text(),
+                nullable=True,
+            )
+
+        with op.batch_alter_table("snapshots", recreate="always") as batch_op:
+            batch_op.alter_column(
+                "manifest_path",
+                existing_type=sa.Text(),
+                nullable=True,
+            )
+
+    else:
+        op.alter_column(
+            "backups",
             "error_message",
             existing_type=sa.Text(),
             nullable=True,
         )
 
-    # Make snapshots.manifest_path nullable.
-    with op.batch_alter_table(
-        "snapshots",
-        recreate="always",
-    ) as batch_op:
-        batch_op.alter_column(
+        op.alter_column(
+            "snapshots",
             "manifest_path",
             existing_type=sa.Text(),
             nullable=True,
@@ -46,25 +55,35 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema."""
+    """Restore selected columns to NOT NULL."""
 
-    # Restore snapshots.manifest_path to NOT NULL.
-    with op.batch_alter_table(
-        "snapshots",
-        recreate="always",
-    ) as batch_op:
-        batch_op.alter_column(
+    dialect = op.get_bind().dialect.name
+
+    if dialect == "sqlite":
+        with op.batch_alter_table("snapshots", recreate="always") as batch_op:
+            batch_op.alter_column(
+                "manifest_path",
+                existing_type=sa.Text(),
+                nullable=False,
+            )
+
+        with op.batch_alter_table("backups", recreate="always") as batch_op:
+            batch_op.alter_column(
+                "error_message",
+                existing_type=sa.Text(),
+                nullable=False,
+            )
+
+    else:
+        op.alter_column(
+            "snapshots",
             "manifest_path",
             existing_type=sa.Text(),
             nullable=False,
         )
 
-    # Restore backups.error_message to NOT NULL.
-    with op.batch_alter_table(
-        "backups",
-        recreate="always",
-    ) as batch_op:
-        batch_op.alter_column(
+        op.alter_column(
+            "backups",
             "error_message",
             existing_type=sa.Text(),
             nullable=False,

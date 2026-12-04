@@ -28,7 +28,7 @@ migration_database_url = DATABASE_URL
 
 config.set_main_option(
     "sqlalchemy.url",
-    migration_database_url,
+    migration_database_url.replace("%", "%%"),
 )
 
 # Register all model tables
