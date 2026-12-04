@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-
 from app.core.config import settings
+import app.db.init_db
+
 from app.api.v1.router import router
 from app.api.v1.auth import auth_router
 
